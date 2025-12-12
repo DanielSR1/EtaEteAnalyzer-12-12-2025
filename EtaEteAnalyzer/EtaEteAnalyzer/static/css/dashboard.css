@@ -1,0 +1,121 @@
+/* ======= LAYOUT PRINCIPAL ======= */
+body { 
+    background-color: #f8f9fa; 
+}
+
+.dashboard-card { 
+    background-color: #ffffff; 
+    border-radius: 10px; 
+    box-shadow: 0 0.25rem 0.75rem rgba(0,0,0,0.1); 
+    height: 100%; 
+}
+
+.sidebar { 
+    background-color: #343a40; 
+    color: #fff; 
+    min-height: 100vh; 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 250px; 
+    z-index: 100; 
+}
+
+.content { 
+    margin-left: 250px; 
+    transition: all .3s; 
+}
+
+.stat-value { 
+    font-size: 1.8rem; 
+    font-weight: 700; 
+}
+
+/* ======= BADGES DQO E STATUS ======= */
+
+/* Estilo base de todos os badges */
+.badge-dqo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-width: 85px;
+}
+
+/* Cores */
+.badge-dqo.ideal { 
+    background-color: #d1e7dd; 
+    color: #0f5132; 
+}
+
+.badge-dqo.acceptable { 
+    background-color: #fff3cd; 
+    color: #664d03; 
+}
+
+.badge-dqo.alert { 
+    background-color: #f8d7da; 
+    color: #842029; 
+}
+
+/* ======= GRÁFICOS ======= */
+.chart-container { 
+    position: relative; 
+    height: 300px; 
+    width: 100%; 
+}
+
+/* ======= TABELA ======= */
+.table-container { 
+    max-height: 400px; 
+    overflow-y: auto; 
+}
+
+.sticky-top thead { 
+    position: sticky; 
+    top: 0; 
+    z-index: 2; 
+}
+
+/* Alinhamento vertical de toda a tabela */
+.table td, 
+.table th {
+    vertical-align: middle !important;
+}
+
+/* Centralizar apenas a coluna Status */
+#phTableBody td:last-child {
+    text-align: center;
+    vertical-align: middle !important;
+}
+
+/* ===== BADGE DO pH ===== */
+.badge-ph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    min-width: 85px;
+}
+
+/* Cores iguais às do DQO */
+.badge-ph.ideal { 
+    background-color: #d1e7dd; 
+    color: #0f5132; 
+}
+
+.badge-ph.acceptable { 
+    background-color: #fff3cd; 
+    color: #664d03; 
+}
+
+.badge-ph.alert { 
+    background-color: #f8d7da; 
+    color: #842029; 
+}

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dashboard de Análises pH - Sistema Empresarial</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- DateRangePicker -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar" class="sidebar p-3">
+        <div class="sidebar-header d-flex align-items-center mb-3">
+            <i class="bi bi-bar-chart-fill me-2" style="font-size:1.2rem;"></i>
+            <h5 class="mb-0">Dashboard  CSN  Porto Real</h5>
+        </div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link text-white" href="{% url 'index' %}"><i class="bi bi-droplet-fill me-2"></i> Análises DQO</a></li>
+            <li class="nav-item"><a class="nav-link active text-white" href="{% url 'dashboard_ph' %}"><i class="bi bi-thermometer-half me-2"></i> Análises pH</a></li>
+        </ul>
+    </nav>
+
+    <!-- Content -->
+    <div id="content" class="content">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+            <div class="container-fluid">
+                <button id="sidebarCollapse" class="btn btn-light"><i class="bi bi-list"></i></button>
+                <div class="ms-auto d-flex align-items-center">
+                    <div class="me-3">
+                        <button id="exportBtn" class="btn btn-outline-secondary"></button>
+                        <a href="{% url 'salvar_ph' %}" class="btn btn-primary ms-2"><i class="bi bi-plus-lg me-1"></i>Nova Análise</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">Dashboard de Análises pH</h2>
+                <div class="text-muted small">Última atualização: <span id="lastUpdate">—</span></div>
+            </div>
+
+            <!-- Filters -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Tipo de Filtro</label>
+                            <select class="form-select" id="filterType">
+                                <option value="day">Dia</option>
+                                <option value="month" selected>Mês</option>
+                                <option value="year">Ano</option>
+                                <option value="custom">Período</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3" id="dayFilterContainer" style="display:none;">
+                            <label class="form-label">Selecione o Dia</label>
+                            <input type="date" id="dayFilter" class="form-control">
+                        </div>
+                        <div class="col-md-3" id="monthFilterContainer">
+                            <label class="form-label">Selecione o Mês</label>
+                            <input type="month" id="monthFilter" class="form-control">
+                        </div>
+                        <div class="col-md-3" id="yearFilterContainer" style="display:none;">
+                            <label class="form-label">Selecione o Ano</label>
+                            <input type="number" id="yearFilter" class="form-control" min="2000" max="2100">
+                        </div>
+                        <div class="col-md-4" id="customFilterContainer" style="display:none;">
+                            <label class="form-label">Período</label>
+                            <input type="text" id="daterange" class="form-control" placeholder="Selecione o período">
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button id="applyFilter" class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card primary h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="stat-value" id="totalRegistros">0</div>
+                                    <div class="text-muted">Total de Registros</div>
+                                </div>
+                                <div class="card-icon text-primary">
+                                    <i class="bi bi-clipboard-data" style="font-size:1.6rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card success h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="stat-value" id="phMedio">0.00</div>
+                                    <div class="text-muted">pH Médio</div>
+                                </div>
+                                <div class="card-icon text-success">
+                                    <i class="bi bi-thermometer-half" style="font-size:1.6rem;"></i>
+                                </div>
+                            </div>
+                            <small class="text-muted">Faixa ideal: 6.5 - 8.5</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card danger h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="stat-value" id="phMaximo">0.00</div>
+                                    <div class="text-muted">pH Máximo</div>
+                                </div>
+                                <div class="card-icon text-danger">
+                                    <i class="bi bi-arrow-up-circle" style="font-size:1.6rem;"></i>
+                                </div>
+                            </div>
+                            <small class="text-muted">Maior valor registrado</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card warning h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="stat-value" id="phMinimo">0.00</div>
+                                    <div class="text-muted">pH Mínimo</div>
+                                </div>
+                                <div class="card-icon text-warning">
+                                    <i class="bi bi-arrow-down-circle" style="font-size:1.6rem;"></i>
+                                </div>
+                            </div>
+                            <small class="text-muted">Menor valor registrado</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts + Table -->
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="card dashboard-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Evolução Temporal do pH</h5>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="showLimits" checked>
+                                <label class="form-check-label" for="showLimits">Mostrar limites</label>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="phLineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card dashboard-card">
+                        <div class="card-header"><h5 class="mb-0">Distribuição por Faixa</h5></div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="phDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mt-0">
+                <div class="col-md-6">
+                    <div class="card dashboard-card">
+                        <div class="card-header"><h5 class="mb-0">Média Diária de pH</h5></div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="phBarChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card dashboard-card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Últimas Medições</h5>
+                            <button id="refreshTable" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-clockwise"></i> Atualizar</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>pH</th>
+                                            <th>Data/Hora</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="phTableBody">
+                                        <!-- preenchido por JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- container -->
+    </div> <!-- content -->
+
+    <!-- SCRIPTS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/locale/pt-br.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="{% static 'js/dashboard_ph.js' %}"></script>
+
+</body>
+</html>
